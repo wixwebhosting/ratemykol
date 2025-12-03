@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RateMyKol</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #020617;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 15% 50%, rgba(243, 156, 18, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(231, 76, 60, 0.08), transparent 25%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 4.5rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+            letter-spacing: -2px;
+            background: linear-gradient(to bottom right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 40px rgba(255,255,255,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 60px;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        /* New 3-Column Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr 280px;
+            gap: 30px;
+            align-items: start;
+        }
+
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            .sidebar-left, .sidebar-right {
+                order: -1;
+            }
+        }
+
+        .kol-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 20px;
+        }
+
+        .kol-card {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 20px;
+            min-height: 260px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .kol-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .kol-image {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #f39c12;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .kol-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #fff;
+            background: none;
+            -webkit-text-fill-color: initial;
+        }
+
+        .kol-handle {
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            text-transform: lowercase;
+            color: #64748b;
+            margin-top: 2px;
+            font-weight: 600;
+        }
+
+        .sentiment-pill {
+            margin-top: 12px;
+            padding: 4px 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+        }
+
+        .stat-line {
+            margin-top: 12px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #475569;
+            font-weight: 700;
+        }
+
+        .stat-bar {
+            margin-top: 6px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg,#22c55e,#eab308);
+            width: 0;
+            transition: width 0.35s ease;
+        }
+
+        .vote-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .vote-btn {
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 10px 0;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255,255,255,0.02);
+            color: #94a3b8;
+        }
+
+        .vote-btn span.emoji {
+            font-size: 1.2rem;
+            filter: grayscale(0.6);
+            transition: filter 0.2s, transform 0.2s;
+        }
+
+        .vote-btn:hover {
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .vote-btn:hover span.emoji {
+            filter: grayscale(0);
+            transform: scale(1.15);
+        }
+
+        .vote-btn.love:hover { border-color: rgba(34, 197, 94, 0.5); background: rgba(34, 197, 94, 0.1); }
+        .vote-btn.hate:hover { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.1); }
+        .vote-btn.larp:hover { border-color: rgba(168, 85, 247, 0.5); background: rgba(168, 85, 247, 0.1); }
+
+        .vote-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Sidebar Styling */
+        .leaderboard-card,
+        .live-feed-card {
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            position: sticky;
+            top: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .leaderboard-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+            background: rgba(0,0,0,0.2);
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 0;
+            font-weight: 600;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            background: transparent;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .leaderboard-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .leader-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: background 0.2s;
+        }
+        .leader-item:hover {
+            background: rgba(255,255,255,0.06);
+        }
+        .leader-rank {
+            font-weight: 800;
+            font-size: 1rem;
+            margin-right: 12px;
+            color: #475569;
+        }
+        .leader-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .leader-meta span:first-child {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .leader-meta small {
+            color: #64748b;
+            font-size: 0.75rem;
+        }
+        .leader-value {
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .live-feed-card h3 {
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+        .live-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .live-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9rem;
+            align-items: center;
+        }
+        .live-row span:last-child {
+            opacity: 0.4;
+            font-size: 0.75rem;
+        }
+        .live-empty {
+            text-align: center;
+            opacity: 0.4;
+            padding: 40px 0;
+            font-size: 0.9rem;
+        }
+
+        /* Vote Popup Animation */
+        @keyframes popUpFade {
+            0% { opacity: 0; transform: translateY(10px) scale(0.5); }
+            50% { opacity: 1; transform: translateY(-10px) scale(1.2); }
+            100% { opacity: 0; transform: translateY(-30px) scale(1); }
+        }
+
+        .vote-popup {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            font-size: 1.5rem;
+            font-weight: 900;
+            pointer-events: none;
+            animation: popUpFade 0.5s ease-out forwards;
+            z-index: 20;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content {
+            background: #0f172a;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 48px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            text-align: center;
+            position: relative;
+            animation: slideUp 0.6s ease-out 0.2s backwards;
+        }
+
+        .modal-title {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 24px;
+            font-weight: 800;
+        }
+
+        .modal-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .modal-highlight {
+            background: rgba(255,255,255,0.03);
+            border-left: 4px solid #f39c12;
+            padding: 20px;
+            margin: 24px 0;
+            border-radius: 8px;
+        }
+
+        .modal-highlight h3 {
+            color: #f39c12;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modal-highlight ul {
+            list-style: none;
+            text-align: left;
+        }
+
+        .modal-highlight li {
+            padding: 8px 0;
+            color: #cbd5e1;
+        }
+
+        .modal-highlight li:before {
+            content: "•";
+            margin-right: 10px;
+            color: #f39c12;
+        }
+
+        .modal-btn {
+            background: #fff;
+            color: #020617;
+            border: none;
+            padding: 16px 48px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 24px;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255,255,255,0.1);
+        }
+
+        .modal-btn:active {
+            transform: translateY(0);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .social-link {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            color: #94a3b8;
+            transition: all 0.2s;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.05);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .social-link:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+        .social-link svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .add-kol-btn {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            color: #94a3b8;
+            background: rgba(255,255,255,0.05);
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            z-index: 100;
+            font-size: 0.9rem;
+        }
+        .add-kol-btn:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            outline: none;
+            text-align: center;
+        }
+        .modal-input:focus {
+            border-color: #f39c12;
+            background: rgba(255,255,255,0.08);
+        }
+        
+        .close-text-btn {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            margin-top: 16px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-decoration: underline;
+        }
+        .close-text-btn:hover {
+            color: #94a3b8;
+        }
+
+    </style>
+</head>
+<body>
+    <button class="add-kol-btn" onclick="openAddKolModal()">+ Add A Kol</button>
+
+    <a href="https://x.com/lardonchain" target="_blank" class="social-link" aria-label="Follow on X">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+        </svg>
+    </a>
+
+    <div class="modal-overlay" id="onboardingModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Welcome to RateMyKol</h2>
+            <p class="modal-text">
+                The ultimate platform where trenchers decide who's really running the game. 
+                It's time to separate the alpha providers from the exit liquidity merchants.
+            </p>
+            
+            <div class="modal-highlight">
+                <h3>What You Can Do:</h3>
+                <ul>
+                    <li>Vote for your <strong>Favorite KOL</strong></li>
+                    <li>Expose your <strong>Least Favorite</strong></li>
+                    <li>Crown the <strong>Biggest Loser</strong></li>
+                    <li>Discover who's actually <strong>Diamond Hands</strong></li>
+                    <li>Call out the <strong>Exit Liquidity King</strong></li>
+                </ul>
+            </div>
+
+            <p class="modal-text">
+                Your voice matters. Let the market know who deserves the throne and who needs to touch grass.
+            </p>
+
+            <button class="modal-btn" onclick="closeOnboarding()">Let's Rate Some KOLs</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="addKolModal">
+        <div class="modal-content">
+            <h2 class="modal-title" style="font-size: 2rem;">Add a KOL</h2>
+            <p class="modal-text">Know someone who belongs in the trenches? Drop their handle.</p>
+            
+            <input type="text" id="kolHandleInput" placeholder="@username" class="modal-input">
+            
+            <button class="modal-btn" id="submitKolBtn" onclick="submitKolRecommendation()">Submit Recommendation</button>
+            <br>
+            <button class="close-text-btn" onclick="closeAddKolModal()">Cancel</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>RateMyKol</h1>
+        <p class="subtitle" style="margin-bottom: 8px;">Discover and rate crypto influencers</p>
+        <p class="subtitle">CA: coming soon</p>
+
+        <div class="main-layout">
+            <!-- Left Sidebar: Leaderboard -->
+            <aside class="sidebar-left">
+                <section class="leaderboard-card">
+                    <div class="leaderboard-tabs">
+                        <button class="tab-btn active" data-leaderboard="love">Loved</button>
+                        <button class="tab-btn" data-leaderboard="hate">Hated</button>
+                        <button class="tab-btn" data-leaderboard="larp">LARP</button>
+                    </div>
+                    <ul class="leaderboard-list" id="leaderboardList"></ul>
+                </section>
+            </aside>
+
+            <!-- Center: KOL Grid -->
+            <main class="content-center">
+                <div class="kol-grid" id="kolGrid">
+                    <div class="no-kols">Loading KOLs...</div>
+                </div>
+            </main>
+
+            <!-- Right Sidebar: Live Feed -->
+            <aside class="sidebar-right">
+                <section class="live-feed-card">
+                    <h3>Live Feed</h3>
+                    <div class="live-feed" id="liveFeed">
+                        <div class="live-empty">No votes yet. Be the first to make noise.</div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        const ONBOARDING_KEY = 'ratemykol_onboarded_session';
+        
+        // Remove old storage keys - we're using API now
+        let currentUserVotes = {};
+
+        let leaderboardType = 'love';
+        let audioCtx;
+        const HANDLES = name => '@' + name.replace(/\s+/g,'').toLowerCase();
+        const TYPE_ICON = { love:'❤️', hate:'💀', larp:'🧢' };
+
+        // API base URL - change this to your Railway URL after deployment
+        const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? 'http://localhost:3000'
+            : ''; // Empty string uses same origin on Railway
+
+        function playSfx(type) {
+            audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const now = audioCtx.currentTime;
+            osc.type = 'triangle';
+            osc.frequency.value = type === 'love' ? 720 : type === 'hate' ? 320 : 480;
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+        }
+
+        function showVotePopup(type) {
+            const card = document.querySelector('.live-feed-card');
+            const popup = document.createElement('div');
+            popup.className = 'vote-popup';
+            popup.textContent = '+1';
+            
+            if (type === 'love') popup.style.color = '#22c55e';
+            else if (type === 'hate') popup.style.color = '#ef4444';
+            else popup.style.color = '#a855f7';
+
+            card.appendChild(popup);
+            setTimeout(() => popup.remove(), 500);
+        }
+
+        function openAddKolModal() {
+            document.getElementById('addKolModal').classList.remove('hidden');
+            document.getElementById('kolHandleInput').focus();
+        }
+
+        function closeAddKolModal() {
+            document.getElementById('addKolModal').classList.add('hidden');
+        }
+
+        function submitKolRecommendation() {
+            const input = document.getElementById('kolHandleInput');
+            const btn = document.getElementById('submitKolBtn');
+            
+            if (!input.value.trim()) return;
+
+            const originalText = btn.textContent;
+            const originalBg = btn.style.background;
+
+            btn.textContent = 'Recommendation sent!';
+            btn.style.background = '#22c55e';
+            btn.style.color = '#fff';
+
+            setTimeout(() => {
+                closeAddKolModal();
+                input.value = '';
+                // Reset button state
+                setTimeout(() => {
+                    btn.textContent = 'Submit Recommendation';
+                    btn.style.background = '';
+                    btn.style.color = '';
+                }, 200);
+            }, 1500);
+        }
+
+        function closeOnboarding() {
+            document.getElementById('onboardingModal').classList.add('hidden');
+            sessionStorage.setItem(ONBOARDING_KEY, 'true');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem(ONBOARDING_KEY) === 'true') {
+                document.getElementById('onboardingModal').classList.add('hidden');
+            }
+            attachLeaderboardTabs();
+        });
+
+        const kolData = {
+            "kols": [
+                { "name": "Cupsey", "image": "https://cdn.kolscan.io/profiles/2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f.png" },
+                { "name": "Cented", "image": "https://cdn.kolscan.io/profiles/CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o.png" },
+                { "name": "Jijo", "image": "https://cdn.kolscan.io/profiles/4BdKaxN8G6ka4GYtQQWk4G4dZRUTX2vQH9GcXdBREFUk.png" },
+                { "name": "ansem", "image": "https://cdn.kolscan.io/profiles/AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm.png" },
+                { "name": "Sheep", "image": "https://cdn.kolscan.io/profiles/78N177fzNJpp8pG49xDv1efYcTMSzo9tPTKEA9mAVkh2.png" },
+                { "name": "Coler", "image": "https://cdn.kolscan.io/profiles/99xnE2zEFi8YhmKDaikc1EvH6ELTQJppnqUwMzmpLXrs.png" },
+                { "name": "Dior", "image": "https://cdn.kolscan.io/profiles/87rRdssFiTJKY4MGARa4G5vQ31hmR7MxSmhzeaJ5AAxJ.png" },
+                { "name": "Chester", "image": "https://cdn.kolscan.io/profiles/PMJA8UQDyWTFw2Smhyp9jGA6aTaP7jKHR7BPudrgyYN.png" },
+                { "name": "Kev", "image": "https://cdn.kolscan.io/profiles/BTf4A2exGK9BCVDNzy65b9dUzXgMqB4weVkvTMFQsadd.png" },
+                { "name": "Pow", "image": "https://cdn.kolscan.io/profiles/8zFZHuSRuDpuAR7J6FzwyF3vKNx4CVW3DFHJerQhc7Zd.png" },
+                { "name": "dvces", "image": "https://static-cdn.jtvnw.net/jtv_user_pictures/ce338330-e9a1-4a54-bef0-9c6e6f4fb136-profile_image-70x70.png" },
+                { "name": "slingoor", "image": "https://cdn.kolscan.io/profiles/6mWEJG9LoRdto8TwTdZxmnJpkXpTsEerizcGiCNZvzXd.png" },
+                { "name": "cuh", "image": "https://cdn.kolscan.io/profiles/EPkDZwdRNu1sFQ2MKN7Rh31LvvzHiUTTADcG7oUehjWy.png" },
+                { "name": "jazz", "image": "https://cdn.kolscan.io/profiles/3wDWKhxmvHaMwk2vc3aTgeY5oTqUnGhuDJgJfC9uyRKg.png" },
+                { "name": "marcell", "image": "https://cdn.kolscan.io/profiles/ATFRUwvyMh61w2Ab6AZxUyxsAfiiuG1RqL6iv3Vi9q2B.png" },
+                { "name": "keano", "image": "https://cdn.kolscan.io/profiles/Ez2jp3rwXUbaTx7XwiHGaWVgTPFdzJoSg8TopqbxfaJN.png" },
+                { "name": "kadenox", "image": "https://cdn.kolscan.io/profiles/B32QbbdDAyhvUQzjcaM5j6ZVKwjCxAwGH5Xgvb9SJqnC.png" },
+                { "name": "ataberk", "image": "https://cdn.kolscan.io/profiles/6hcX7fVMzeRpW3d7XhFsxYw2CuePfgSMmouZxSiNLj1U.png" },
+                { "name": "nikolas", "image": "https://cdn.kolscan.io/profiles/iPUp3qkm39ycMGbywWFMUyvaDhiiPGXeWXaDtmHNe6C.png" },
+                { "name": "the doc", "image": "https://cdn.kolscan.io/profiles/DYAn4XpAkN5mhiXkRB7dGq4Jadnx6XYgu8L5b3WGhbrt.png" }
+            ]
+        };
+
+        async function getVotes() {
+            try {
+                const response = await fetch(`${API_URL}/api/votes`);
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching votes:', error);
+                return {};
+            }
+        }
+
+        function getUserVotes() {
+            return currentUserVotes;
+        }
+
+        function saveUserVotes(votes) {
+            currentUserVotes = votes;
+        }
+
+        function ensureUserVotes(votes) {
+            kolData.kols.forEach(kol => {
+                if (!votes[kol.name]) {
+                    votes[kol.name] = { love: false, hate: false, larp: false };
+                }
+            });
+            return votes;
+        }
+
+        async function getLiveFeed() {
+            try {
+                const response = await fetch(`${API_URL}/api/feed`);
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching feed:', error);
+                return [];
+            }
+        }
+
+        async function vote(name, type) {
+            const userVotes = ensureUserVotes(getUserVotes());
+            if (userVotes[name][type]) return;
+
+            try {
+                const response = await fetch(`${API_URL}/api/vote`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, type })
+                });
+
+                if (response.ok) {
+                    userVotes[name][type] = true;
+                    saveUserVotes(userVotes);
+                    playSfx(type);
+                    showVotePopup(type);
+                    await renderAll();
+                }
+            } catch (error) {
+                console.error('Error voting:', error);
+            }
+        }
+
+        function formatHandle(name) {
+            return '@' + name.replace(/\s+/g,'').toLowerCase();
+        }
+
+        async function renderGrid(votes, userVotes) {
+            const grid = document.getElementById('kolGrid');
+            if (!kolData.kols.length) {
+                grid.innerHTML = '<div class="no-kols">No KOLs added yet</div>';
+                return;
+            }
+
+            grid.innerHTML = kolData.kols.map(kol => {
+                const stats = votes[kol.name] || { love: 0, hate: 0, larp: 0 };
+                const locks = userVotes[kol.name] || { love: false, hate: false, larp: false };
+                const total = stats.love + stats.hate + stats.larp || 1;
+                const hypePct = Math.round((stats.love / total) * 100);
+                return `
+                    <div class="kol-card">
+                        <img src="${kol.image}" alt="${kol.name}" class="kol-image" onerror="this.src='https://via.placeholder.com/120'">
+                        <div>
+                            <div class="kol-name">${kol.name}</div>
+                            <div class="kol-handle">${formatHandle(kol.name)}</div>
+                            <div class="sentiment-pill">
+                                <span>🔥 Hype ${hypePct}%</span>
+                                <span>📊 ${total} votes</span>
+                            </div>
+                            <div class="stat-line">Love Momentum</div>
+                            <div class="stat-bar"><div class="stat-fill" style="width:${hypePct}%"></div></div>
+                        </div>
+                        <div class="vote-bar">
+                            <button class="vote-btn love" ${locks.love ? 'disabled' : ''} onclick="vote('${kol.name}','love')">
+                                <span class="emoji">❤️</span>
+                                <span>${stats.love}</span>
+                            </button>
+                            <button class="vote-btn hate" ${locks.hate ? 'disabled' : ''} onclick="vote('${kol.name}','hate')">
+                                <span class="emoji">💀</span>
+                                <span>${stats.hate}</span>
+                            </button>
+                            <button class="vote-btn larp" ${locks.larp ? 'disabled' : ''} onclick="vote('${kol.name}','larp')">
+                                <span class="emoji">🧢</span>
+                                <span>${stats.larp}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderLeaderboard(votes) {
+            const list = document.getElementById('leaderboardList');
+            const sorted = Object.entries(votes)
+                .sort((a, b) => b[1][leaderboardType] - a[1][leaderboardType])
+                .slice(0, 5);
+
+            if (!sorted.length) {
+                list.innerHTML = '<li class="leader-item"><span>No votes yet.</span></li>';
+                return;
+            }
+
+            list.innerHTML = sorted.map(([name, stats], idx) => `
+                <li class="leader-item">
+                    <div class="leader-meta">
+                        <span><span class="leader-rank">#${idx + 1}</span>${name}</span>
+                        <small>${formatHandle(name)}</small>
+                    </div>
+                    <span class="leader-value">${TYPE_ICON[leaderboardType]} ${stats[leaderboardType]}</span>
+                </li>
+            `).join('');
+        }
+
+        async function renderLiveFeed() {
+            const feed = await getLiveFeed();
+            const panel = document.getElementById('liveFeed');
+            if (!feed.length) {
+                panel.innerHTML = '<div class="live-empty">No votes yet. Be the first to make noise.</div>';
+                return;
+            }
+
+            panel.innerHTML = feed.slice(0, 12).map(entry => `
+                <div class="live-row">
+                    <span>${TYPE_ICON[entry.type]} ${entry.name}</span>
+                    <span>${new Date(entry.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                </div>
+            `).join('');
+        }
+
+        function attachLeaderboardTabs() {
+            document.querySelectorAll('[data-leaderboard]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    leaderboardType = btn.dataset.leaderboard;
+                    document.querySelectorAll('[data-leaderboard]').forEach(el =>
+                        el.classList.toggle('active', el.dataset.leaderboard === leaderboardType)
+                    );
+                    renderAll();
+                });
+            });
+        }
+
+        async function renderAll() {
+            const votes = await getVotes();
+            const userVotes = ensureUserVotes(getUserVotes());
+            renderLeaderboard(votes);
+            await renderLiveFeed();
+            await renderGrid(votes, userVotes);
+        }
+
+        renderAll();
+        
+        // Auto-refresh every 5 seconds to show new votes from other users
+        setInterval(renderAll, 5000);
+    </script>
+</body>
+</html>

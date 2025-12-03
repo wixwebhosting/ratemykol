@@ -1,0 +1,56 @@
+{
+  "kols": [
+    {
+      "name": "Example KOL 1",
+      "image": "https://pbs.twimg.com/profile_images/example1.jpg"
+    },
+    {
+      "name": "Example KOL 2",
+      "image": "https://pbs.twimg.com/profile_images/example2.jpg"
+    },
+    {
+      "name": "Cupsey",
+      "image": "https://cdn.kolscan.io/profiles/2fg5QD1eD7rzNNCsvnhmXFm5hqNgwTTG8p7kQ6f3rx6f.png"
+    },
+    {
+      "name": "Cented",
+      "image": "https://cdn.kolscan.io/profiles/CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o.png"
+    },
+    {
+      "name": "Jijo",
+      "image": "https://cdn.kolscan.io/profiles/4BdKaxN8G6ka4GYtQQWk4G4dZRUTX2vQH9GcXdBREFUk.png"
+    },
+    {
+      "name": "ansem",
+      "image": "https://cdn.kolscan.io/profiles/AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm.png"
+    },
+    {
+      "name": "Sheep",
+      "image": "https://cdn.kolscan.io/profiles/78N177fzNJpp8pG49xDv1efYcTMSzo9tPTKEA9mAVkh2.png"
+    },
+    {
+      "name": "Coler",
+      "image": "https://cdn.kolscan.io/profiles/99xnE2zEFi8YhmKDaikc1EvH6ELTQJppnqUwMzmpLXrs.png"
+    },
+    {
+      "name": "Dior",
+      "image": "https://cdn.kolscan.io/profiles/87rRdssFiTJKY4MGARa4G5vQ31hmR7MxSmhzeaJ5AAxJ.png"
+    },
+    {
+      "name": "Chester",
+      "image": "https://cdn.kolscan.io/profiles/PMJA8UQDyWTFw2Smhyp9jGA6aTaP7jKHR7BPudrgyYN.png"
+    },
+    {
+      "name": "Kev",
+      "image": "https://cdn.kolscan.io/profiles/BTf4A2exGK9BCVDNzy65b9dUzXgMqB4weVkvTMFQsadd.png"
+    },
+    {
+      "name": "Pow",
+      "image": "https://cdn.kolscan.io/profiles/8zFZHuSRuDpuAR7J6FzwyF3vKNx4CVW3DFHJerQhc7Zd.png"
+    },
+    {
+      "name": "dvces",
+      "image": "https://static-cdn.jtvnw.net/jtv_user_pictures/ce338330-e9a1-4a54-bef0-9c6e6f4fb136-profile_image-70x70.png"
+    }
+  ]
+}
