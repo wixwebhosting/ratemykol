@@ -8,7 +8,7 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.static('.'));
+app.use(express.static(__dirname));
 
 // In-memory storage (resets on server restart)
 let votes = {};
@@ -48,6 +48,11 @@ app.post('/api/vote', (req, res) => {
 
 app.get('/api/feed', (req, res) => {
     res.json(liveFeed);
+});
+
+// Serve the main HTML file at root
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'ratemykol.html'));
 });
 
 app.listen(PORT, () => {
